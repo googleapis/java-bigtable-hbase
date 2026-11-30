@@ -55,6 +55,9 @@ integration)
     RETURN_CODE=$?
     ;;
 integration-migration)
+   # Remove stale hashicorp's repos.
+   rm -f /etc/apt/sources.list.d/*hashicorp*
+   sed -i '/apt\.releases\.hashicorp\.com/d' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null || true
    apt update && apt -y install google-cloud-sdk-bigtable-emulator
   ./hbase-migration-tools/mirroring-client/run_mirroring_integration_tests.sh
   RETURN_CODE=$?
