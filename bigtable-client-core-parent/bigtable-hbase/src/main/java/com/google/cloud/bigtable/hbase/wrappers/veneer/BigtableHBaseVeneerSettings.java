@@ -366,6 +366,7 @@ public class BigtableHBaseVeneerSettings extends BigtableHBaseSettings {
 
     if (!configuration.getBoolean(BIGTABLE_ENABLE_CLIENT_SIDE_METRICS, true)) {
       dataBuilder.setMetricsProvider(NoopMetricsProvider.INSTANCE);
+      dataBuilder.disableInternalMetrics();
     }
 
     return dataBuilder.build();
