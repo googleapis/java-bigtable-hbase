@@ -42,7 +42,9 @@ public class TestModifyTableAsync extends AbstractTestModifyTable {
           @Override
           public Void apply(@Nullable HTableDescriptor descriptor) {
             try {
-              getAsyncAdmin().modifyTable(descriptor).get(1, TimeUnit.MINUTES);
+              // Match the 5-minute ModifyColumnFamilies RPC timeout; parallel admin ops
+              // regularly push this call past 1 minute.
+              getAsyncAdmin().modifyTable(descriptor).get(5, TimeUnit.MINUTES);
             } catch (Exception e) {
               throw new RuntimeException(e);
             }
