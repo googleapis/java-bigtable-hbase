@@ -25,6 +25,7 @@ import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_BU
 import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_BULK_MAX_ROW_KEY_COUNT;
 import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_DATA_CHANNEL_COUNT_KEY;
 import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_EMULATOR_HOST_KEY;
+import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_ENABLE_CLIENT_SIDE_METRICS;
 import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_NULL_CREDENTIAL_ENABLE_KEY;
 import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_PORT_KEY;
 import static com.google.cloud.bigtable.hbase.BigtableOptionsFactory.BIGTABLE_READ_RPC_ATTEMPT_TIMEOUT_MS_KEY;
@@ -62,6 +63,8 @@ import com.google.cloud.bigtable.admin.v2.BigtableTableAdminSettings;
 import com.google.cloud.bigtable.data.v2.BigtableDataSettings;
 import com.google.cloud.bigtable.data.v2.models.Query;
 import com.google.cloud.bigtable.data.v2.models.Row;
+import com.google.cloud.bigtable.data.v2.stub.metrics.DefaultMetricsProvider;
+import com.google.cloud.bigtable.data.v2.stub.metrics.NoopMetricsProvider;
 import com.google.cloud.bigtable.hbase.BigtableConfiguration;
 import com.google.cloud.bigtable.hbase.BigtableHBaseVersion;
 import com.google.cloud.bigtable.hbase.BigtableOptionsFactory;
@@ -559,6 +562,37 @@ public class TestBigtableHBaseVeneerSettings {
     assertEquals(emulatorHost, adminSettings.getStubSettings().getEndpoint());
     CredentialsProvider credProvider = adminSettings.getStubSettings().getCredentialsProvider();
     assertTrue(credProvider instanceof NoCredentialsProvider);
+  }
+
+  @Test
+  public void testClientSideMetricsEnabledByDefault() throws IOException {
+    BigtableHBaseVeneerSettings settings = BigtableHBaseVeneerSettings.create(configuration);
+    BigtableDataSettings dataSettings = settings.getDataSettings();
+
+    assertTrue(dataSettings.areInternalMetricsEnabled());
+    assertEquals(DefaultMetricsProvider.INSTANCE, dataSettings.getMetricsProvider());
+  }
+
+  @Test
+  public void testDisableClientSideMetrics() throws IOException {
+    configuration.set(BIGTABLE_ENABLE_CLIENT_SIDE_METRICS, "false");
+
+    BigtableHBaseVeneerSettings settings = BigtableHBaseVeneerSettings.create(configuration);
+    BigtableDataSettings dataSettings = settings.getDataSettings();
+
+    assertFalse(dataSettings.areInternalMetricsEnabled());
+    assertEquals(NoopMetricsProvider.INSTANCE, dataSettings.getMetricsProvider());
+  }
+
+  @Test
+  public void testEnableClientSideMetricsExplicitly() throws IOException {
+    configuration.set(BIGTABLE_ENABLE_CLIENT_SIDE_METRICS, "true");
+
+    BigtableHBaseVeneerSettings settings = BigtableHBaseVeneerSettings.create(configuration);
+    BigtableDataSettings dataSettings = settings.getDataSettings();
+
+    assertTrue(dataSettings.areInternalMetricsEnabled());
+    assertEquals(DefaultMetricsProvider.INSTANCE, dataSettings.getMetricsProvider());
   }
 
   @Ignore("Re-enable this test once veneer default align with hbase")
